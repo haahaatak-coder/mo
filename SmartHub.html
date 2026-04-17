@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SmartHub">
+<meta name="theme-color" content="#0d0d1a">
+<title>SmartHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0d1a;
+  --s1:#13131f;
+  --s2:#1a1a28;
+  --s3:#222233;
+  --s4:#2a2a3e;
+  --blue:#5b8ef6;
+  --blue-d:rgba(91,142,246,.14);
+  --gold:#f5a827;
+  --gold-d:rgba(245,168,39,.13);
+  --green:#1ec9a0;
+  --green-d:rgba(30,201,160,.12);
+  --red:#f05a5c;
+  --red-d:rgba(240,90,92,.12);
+  --purple:#a78bfa;
+  --t1:#eeeef8;
+  --t2:#9090a8;
+  --t3:#56566a;
+  --br:rgba(255,255,255,.07);
+  --br2:rgba(255,255,255,.12);
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:22px;
+  --nav:72px;
+}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:'Manrope',sans-serif;font-size:15px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+.app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+.header{padding:max(env(safe-area-inset-top),16px) 20px 0;background:var(--bg);z-index:10;flex-shrink:0}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:10px 0 10px}
+.header-left{display:flex;align-items:center;gap:10px}
+.app-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center}
+.header h1{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.badge{background:var(--blue-d);color:var(--blue);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid rgba(91,142,246,.22);letter-spacing:.3px}
+.content{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav) + max(env(safe-area-inset-bottom),8px));-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.tab-panel{display:none;padding:4px 16px 8px;animation:pop .22s ease}
+.tab-panel.active{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec-title{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1.2px;margin:18px 0 9px}
+.card{background:var(--s2);border-radius:var(--r-lg);border:1px solid var(--br);padding:16px;margin-bottom:10px}
+.ig{margin-bottom:11px}
+.ig label{display:block;font-size:11px;color:var(--t2);margin-bottom:5px;font-weight:600;letter-spacing:.2px}
+.ig input,.ig select,.ig textarea{width:100%;background:var(--s3);border:1px solid var(--br2);border-radius:var(--r-sm);padding:10px 12px;color:var(--t1);font-family:'Manrope',sans-serif;font-size:14px;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.ig input:focus,.ig select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-d)}
+.ig select option{background:var(--s2);color:var(--t1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:var(--r-md);font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s;outline:none}
+.btn:active{opacity:.82;transform:scale(.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-gold{background:var(--gold);color:#0d0d18;font-weight:700}
+.btn-ghost{background:var(--s3);color:var(--t1);border:1px solid var(--br2)}
+.btn-danger{background:var(--red-d);color:var(--red);border:1px solid rgba(240,90,92,.2)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:var(--r-sm)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.metric-card{background:var(--s2);border-radius:var(--r-md);padding:14px 16px;border:1px solid var(--br)}
+.metric-card.hero{background:linear-gradient(135deg,rgba(91,142,246,.12),rgba(167,139,250,.08));border-color:rgba(91,142,246,.18)}
+.ml{font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.mv{font-size:22px;font-weight:800;color:var(--t1);letter-spacing:-.5px}
+.mv.green{color:var(--green)}
+.mv.red{color:var(--red)}
+.mv.gold{color:var(--gold)}
+.mv.big{font-size:28px}
+.step-item{display:flex;gap:12px;margin-bottom:15px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--blue-d);border:1px solid rgba(91,142,246,.3);color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body .st{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.step-body .sd{font-size:12px;color:var(--t2);line-height:1.6}
+.code-box{background:var(--s3);border:1px solid var(--br2);border-radius:var(--r-sm);padding:10px 12px;font-family:monospace;font-size:12px;color:var(--blue);word-break:break-all;cursor:pointer;position:relative;margin-bottom:4px}
+.code-box::after{content:'Tap to copy';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--t3);font-family:'Manrope',sans-serif;background:var(--s3);padding-left:4px}
+.slider-wrap{margin-bottom:13px}
+.slider-wrap .sl-head{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--t2);margin-bottom:7px}
+.slider-wrap .sl-head .sl-val{color:var(--t1);font-weight:700}
+input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--s4);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 0 4px var(--blue-d)}
+.sl-amt{font-size:12px;color:var(--t2);margin-top:4px}
+.sl-amt strong{color:var(--t1);font-weight:700}
+.pbar{height:5px;border-radius:3px;background:var(--s4);overflow:hidden;margin:10px 0 4px}
+.pbar-fill{height:100%;border-radius:3px;transition:width .4s ease,background .3s}
+.pos-card{background:var(--s2);border:1px solid var(--br);border-radius:var(--r-md);padding:13px;margin-bottom:8px}
+.pos-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pos-coin{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.pos-pnl{font-size:14px;font-weight:700}
+.pos-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.pdl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.pdv{font-size:13px;font-weight:600;color:var(--t1)}
+.tx-item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--br)}
+.tx-item:last-child{border-bottom:none}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.tx-amt{font-size:14px;font-weight:800;color:var(--red)}
+.tx-amt.inc{color:var(--green)}
+.del-btn{background:none;border:none;color:var(--t3);cursor:pointer;padding:4px;font-size:14px;flex-shrink:0}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bar-lbl{font-size:12px;color:var(--t2);width:82px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:7px;background:var(--s3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-val{font-size:12px;font-weight:700;color:var(--t1);width:68px;text-align:right;flex-shrink:0}
+.empty{text-align:center;padding:28px 20px;color:var(--t3)}
+.empty .ei{font-size:32px;margin-bottom:8px}
+.empty p{font-size:13px}
+.alert{padding:11px 14px;border-radius:var(--r-sm);font-size:12px;line-height:1.6;margin-bottom:13px}
+.a-gold{background:var(--gold-d);border:1px solid rgba(245,168,39,.22);color:var(--gold)}
+.a-blue{background:var(--blue-d);border:1px solid rgba(91,142,246,.22);color:var(--blue)}
+.a-green{background:var(--green-d);border:1px solid rgba(30,201,160,.22);color:var(--green)}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--nav);background:rgba(13,13,26,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--br);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 8px calc(max(env(safe-area-inset-bottom),0px));z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 6px;border-radius:var(--r-md);border:none;background:none;color:var(--t3);font-family:'Manrope',sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;transition:all .2s}
+.nb svg{width:21px;height:21px;stroke-width:1.8;transition:transform .2s}
+.nb.active{color:var(--blue)}
+.nb.active svg{transform:scale(1.1)}
+.nb-dot{width:4px;height:4px;border-radius:50%;background:var(--blue);opacity:0;transition:opacity .2s}
+.nb.active .nb-dot{opacity:1}
+.toast{position:fixed;bottom:calc(var(--nav) + 12px);left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--br2);border-radius:var(--r-md);padding:9px 16px;font-size:13px;font-weight:600;color:var(--t1);z-index:999;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.show{opacity:1}
+.divider{height:1px;background:var(--br);margin:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="app-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h1>SmartHub</h1>
+      </div>
+      <span class="badge">PWA v1.0</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════ TAB 1: MESSAGES ═══════════════ -->
+    <div class="tab-panel active" id="tab-messages">
+      <div class="sec-title">Telegram → WhatsApp</div>
+      <div class="card">
+        <div class="alert a-gold">⚡ මෙම feature සඳහා Make.com (free) හෝ n8n workflow එකක් setup කිරීම අවශ්‍යයි. Server code නොමැතිව setup කළ හැකිය.</div>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="st">Telegram Bot සාදන්න</div>
+            <div class="sd">Telegram හි @BotFather ට message කරන්න → /newbot type කරන්න → Bot name දෙන්න → API Token copy කරන්න</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="st">Bot channel එකට add කරන්න</div>
+            <div class="sd">Bot ව monitor කළ යුතු channel/ group එකට admin ලෙස add කරන්න. Channel username note කරන්න.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="st">Make.com Scenario සාදන්න</div>
+            <div class="sd">make.com → Create Scenario → Telegram Bot (Watch Updates) → Filter → WhatsApp (via Twilio/360dialog) → Save & Enable</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="st">WhatsApp API Connect කරන්න</div>
+            <div class="sd">Twilio (trial free) හෝ 360dialog හරහා WhatsApp Business API access ලබාගෙන Make.com scenario connect කරන්න</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">Bot Configuration</div>
+      <div class="card">
+        <div class="ig">
+          <label>Telegram Bot Token</label>
+          <input type="text" id="tg-token" placeholder="7123456789:AAF-xxxxxxxxxx" />
+        </div>
+        <div class="ig">
+          <label>Monitor Channel / Group Username</label>
+          <input type="text" id="tg-channel" placeholder="@mychannel හෝ -1001234567890" />
+        </div>
+        <div class="ig">
+          <label>WhatsApp Number (Country code සමග)</label>
+          <input type="tel" id="wa-number" placeholder="+94771234567" />
+        </div>
+        <div class="ig">
+          <label>Keyword Filter (Optional — blank = සියලු messages)</label>
+          <input type="text" id="tg-filter" placeholder="SIGNAL, BUY, SELL, ALERT" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="saveTgConfig()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          Config Save කරන්න
+        </button>
+      </div>
+
+      <div id="tg-output-section" style="display:none">
+        <div class="sec-title">Generated Settings</div>
+        <div class="card">
+          <div class="alert a-green" id="tg-status-alert">✅ Config saved! Make.com setup කිරීමට ඉහළ steps follow කරන්න.</div>
+          <div class="ig">
+            <label>Bot API Endpoint (getUpdates test)</label>
+            <div class="code-box" id="api-ep" onclick="copyCode(this)"></div>
+          </div>
+          <div class="ig">
+            <label>Webhook Set URL (Make.com webhook URL ලැබුණු පසු)</label>
+            <div class="code-box" id="webhook-url" onclick="copyCode(this)">Make.com Webhook URL ලැබීමෙන් පසු මෙහි generate වේ</div>
+          </div>
+          <div class="ig">
+            <label>Configured Channel</label>
+            <div class="code-box" id="tg-ch-display" onclick="copyCode(this)"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn btn-ghost btn-sm" onclick="window.open('https://make.com','_blank')">Make.com →</button>
+            <button class="btn btn-ghost btn-sm" onclick="window.open('https://n8n.io','_blank')">n8n.io →</button>
+            <button class="btn btn-ghost btn-sm" onclick="window.open('https://www.twilio.com/whatsapp','_blank')">Twilio WA →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: BINANCE ═══════════════ -->
+    <div class="tab-panel" id="tab-binance">
+      <div class="grid2" style="margin-top:4px">
+        <div class="metric-card hero">
+          <div class="ml">Total Capital</div>
+          <div class="mv gold" id="b-total">$0</div>
+        </div>
+        <div class="metric-card">
+          <div class="ml">Total P&amp;L</div>
+          <div class="mv" id="b-pnl">$0.00</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="metric-card">
+          <div class="ml">Invested</div>
+          <div class="mv" id="b-invested">$0</div>
+        </div>
+        <div class="metric-card">
+          <div class="ml">Positions</div>
+          <div class="mv" id="b-pos-count">0</div>
+        </div>
+      </div>
+
+      <div class="sec-title">Capital & Allocation</div>
+      <div class="card">
+        <div class="ig">
+          <label>Total Capital (USDT)</label>
+          <input type="number" id="capital" placeholder="1000" oninput="updateAlloc()" />
+        </div>
+        <div class="divider"></div>
+        <div class="slider-wrap">
+          <div class="sl-head">
+            <span>🔵 Spot Trading</span>
+            <span class="sl-val" id="sp-pct-lbl">30%</span>
+          </div>
+          <input type="range" id="sp-pct" min="0" max="100" value="30" step="1" oninput="updateAlloc()">
+          <div class="sl-amt">Amount: <strong id="sp-amt">$0.00</strong></div>
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head">
+            <span>🟡 Futures</span>
+            <span class="sl-val" id="fu-pct-lbl">20%</span>
+          </div>
+          <input type="range" id="fu-pct" min="0" max="100" value="20" step="1" oninput="updateAlloc()">
+          <div class="sl-amt">Amount: <strong id="fu-amt">$0.00</strong></div>
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head">
+            <span>🟢 Staking / Earn</span>
+            <span class="sl-val" id="st-pct-lbl">30%</span>
+          </div>
+          <input type="range" id="st-pct" min="0" max="100" value="30" step="1" oninput="updateAlloc()">
+          <div class="sl-amt">Amount: <strong id="st-amt">$0.00</strong></div>
+        </div>
+        <div class="slider-wrap">
+          <div class="sl-head">
+            <span>⚪ Reserve</span>
+            <span class="sl-val" id="re-pct-lbl">20%</span>
+          </div>
+          <input type="range" id="re-pct" min="0" max="100" value="20" step="1" oninput="updateAlloc()">
+          <div class="sl-amt">Amount: <strong id="re-amt">$0.00</strong></div>
+        </div>
+        <div class="pbar"><div class="pbar-fill" id="alloc-bar" style="width:100%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2)">
+          <span>Total allocation</span>
+          <strong id="alloc-total" style="color:var(--t1)">100%</strong>
+        </div>
+      </div>
+
+      <div class="sec-title">Add Position</div>
+      <div class="card">
+        <div class="grid2">
+          <div class="ig" style="margin:0">
+            <label>Coin Symbol</label>
+            <input type="text" id="p-coin" placeholder="BTC" style="text-transform:uppercase">
+          </div>
+          <div class="ig" style="margin:0">
+            <label>Amount Invested ($)</label>
+            <input type="number" id="p-amt" placeholder="200">
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <div class="ig" style="margin:0">
+            <label>Entry Price ($)</label>
+            <input type="number" id="p-entry" placeholder="45000">
+          </div>
+          <div class="ig" style="margin:0">
+            <label>Current Price ($)</label>
+            <input type="number" id="p-cur" placeholder="48000">
+          </div>
+        </div>
+        <button class="btn btn-gold btn-full" style="margin-top:10px" onclick="addPosition()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Position Add කරන්න
+        </button>
+      </div>
+
+      <div class="sec-title">Open Positions</div>
+      <div id="pos-list">
+        <div class="empty"><div class="ei">📊</div><p>Positions නොමැත. ඉහළින් add කරන්න.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ TAB 3: EXPENSES ═══════════════ -->
+    <div class="tab-panel" id="tab-expenses">
+      <div class="grid2" style="margin-top:4px">
+        <div class="metric-card">
+          <div class="ml">Income</div>
+          <div class="mv green" id="e-income">Rs.0</div>
+        </div>
+        <div class="metric-card">
+          <div class="ml">Expenses</div>
+          <div class="mv red" id="e-expense">Rs.0</div>
+        </div>
+      </div>
+      <div class="metric-card hero" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="ml">Balance</div>
+          <div class="mv big" id="e-balance">Rs.0</div>
+        </div>
+        <div id="e-emoji" style="font-size:36px">😊</div>
+      </div>
+
+      <div class="sec-title">Add Transaction</div>
+      <div class="card">
+        <div class="grid2">
+          <div class="ig" style="margin:0">
+            <label>Type</label>
+            <select id="tx-type">
+              <option value="expense">💸 Expense</option>
+              <option value="income">💰 Income</option>
+            </select>
+          </div>
+          <div class="ig" style="margin:0">
+            <label>Amount (Rs.)</label>
+            <input type="number" id="tx-amt" placeholder="500">
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <div class="ig" style="margin:0">
+            <label>Category</label>
+            <select id="tx-cat">
+              <option>🍕 Food</option>
+              <option>🚗 Transport</option>
+              <option>🛍 Shopping</option>
+              <option>💡 Bills</option>
+              <option>🏥 Health</option>
+              <option>🎮 Entertainment</option>
+              <option>📚 Education</option>
+              <option>💰 Salary</option>
+              <option>📈 Investment Return</option>
+              <option>🏠 Housing</option>
+              <option>📱 Subscriptions</option>
+              <option>🔧 Other</option>
+            </select>
+          </div>
+          <div class="ig" style="margin:0">
+            <label>Date</label>
+            <input type="date" id="tx-date">
+          </div>
+        </div>
+        <div class="ig" style="margin-top:9px">
+          <label>Description (Optional)</label>
+          <input type="text" id="tx-desc" placeholder="eg: Lunch at KFC">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addTx()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add කරන්න
+        </button>
+      </div>
+
+      <div class="sec-title">Category Breakdown</div>
+      <div class="card" id="cat-chart">
+        <div class="empty" style="padding:12px 0"><p>Expense transactions නොමැත</p></div>
+      </div>
+
+      <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center">
+        <span>All Transactions</span>
+        <button class="btn btn-ghost btn-sm" onclick="clearTx()">Clear All</button>
+      </div>
+      <div class="card" id="tx-list">
+        <div class="empty"><div class="ei">💳</div><p>Transactions නොමැත. ඉහළින් add කරන්න.</p></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- Bottom Nav -->
+  <nav class="nav">
+    <button class="nb active" onclick="goTab('messages',this)" id="nb-messages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      Messages
+      <div class="nb-dot"></div>
+    </button>
+    <button class="nb" onclick="goTab('binance',this)" id="nb-binance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+      Binance
+      <div class="nb-dot"></div>
+    </button>
+    <button class="nb" onclick="goTab('expenses',this)" id="nb-expenses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+      Expenses
+      <div class="nb-dot"></div>
+    </button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────
+var txs = JSON.parse(localStorage.getItem('sh_tx') || '[]');
+var positions = JSON.parse(localStorage.getItem('sh_pos') || '[]');
+var tgCfg = JSON.parse(localStorage.getItem('sh_tg') || '{}');
+
+// ── Init ───────────────────────────────────────────
+document.getElementById('tx-date').valueAsDate = new Date();
+var savedCap = localStorage.getItem('sh_cap');
+if(savedCap) document.getElementById('capital').value = savedCap;
+var savedAlloc = JSON.parse(localStorage.getItem('sh_alloc') || 'null');
+if(savedAlloc) {
+  document.getElementById('sp-pct').value = savedAlloc.sp;
+  document.getElementById('fu-pct').value = savedAlloc.fu;
+  document.getElementById('st-pct').value = savedAlloc.st;
+  document.getElementById('re-pct').value = savedAlloc.re;
+}
+if(tgCfg.token) {
+  document.getElementById('tg-token').value = tgCfg.token;
+  document.getElementById('tg-channel').value = tgCfg.channel;
+  document.getElementById('wa-number').value = tgCfg.wa;
+  document.getElementById('tg-filter').value = tgCfg.filter || '';
+  showTgOutput();
+}
+renderTx(); renderPositions(); updateSummary(); updateAlloc();
+
+// ── Navigation ─────────────────────────────────────
+function goTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Toast ──────────────────────────────────────────
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show')}, 2200);
+}
+
+// ── Telegram ───────────────────────────────────────
+function saveTgConfig() {
+  var tok = document.getElementById('tg-token').value.trim();
+  var ch = document.getElementById('tg-channel').value.trim();
+  var wa = document.getElementById('wa-number').value.trim();
+  var fil = document.getElementById('tg-filter').value.trim();
+  if(!tok || !ch || !wa){ toast('⚠️ Token, Channel සහ WhatsApp number enter කරන්න'); return; }
+  tgCfg = {token:tok, channel:ch, wa:wa, filter:fil};
+  localStorage.setItem('sh_tg', JSON.stringify(tgCfg));
+  showTgOutput();
+  toast('✅ Config saved!');
+}
+function showTgOutput() {
+  document.getElementById('tg-output-section').style.display = 'block';
+  var tok = tgCfg.token || '';
+  var ch = tgCfg.channel || '';
+  document.getElementById('api-ep').textContent = 'https://api.telegram.org/bot' + tok + '/getUpdates';
+  document.getElementById('webhook-url').textContent = 'https://api.telegram.org/bot' + tok + '/setWebhook?url={MAKE_WEBHOOK_URL}';
+  document.getElementById('tg-ch-display').textContent = ch + ' (WA: ' + (tgCfg.wa||'') + (tgCfg.filter ? ' | Filter: '+tgCfg.filter : '') + ')';
+}
+function copyCode(el) {
+  var txt = el.textContent.replace('Tap to copy','').trim();
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){toast('📋 Copied!')}); }
+  else { toast('📋 ' + txt.substring(0,30) + '...'); }
+}
+
+// ── Binance ────────────────────────────────────────
+function updateAlloc() {
+  var cap = parseFloat(document.getElementById('capital').value) || 0;
+  var sp = +document.getElementById('sp-pct').value;
+  var fu = +document.getElementById('fu-pct').value;
+  var st = +document.getElementById('st-pct').value;
+  var re = +document.getElementById('re-pct').value;
+  var total = sp + fu + st + re;
+  document.getElementById('sp-pct-lbl').textContent = sp + '%';
+  document.getElementById('fu-pct-lbl').textContent = fu + '%';
+  document.getElementById('st-pct-lbl').textContent = st + '%';
+  document.getElementById('re-pct-lbl').textContent = re + '%';
+  document.getElementById('sp-amt').textContent = '$' + (cap*sp/100).toFixed(2);
+  document.getElementById('fu-amt').textContent = '$' + (cap*fu/100).toFixed(2);
+  document.getElementById('st-amt').textContent = '$' + (cap*st/100).toFixed(2);
+  document.getElementById('re-amt').textContent = '$' + (cap*re/100).toFixed(2);
+  document.getElementById('alloc-total').textContent = total + '%';
+  var bar = document.getElementById('alloc-bar');
+  bar.style.width = Math.min(total,100) + '%';
+  bar.style.background = total > 100 ? 'var(--red)' : total === 100 ? 'var(--green)' : 'var(--blue)';
+  document.getElementById('b-total').textContent = '$' + cap.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  localStorage.setItem('sh_cap', document.getElementById('capital').value);
+  localStorage.setItem('sh_alloc', JSON.stringify({sp,fu,st,re}));
+}
+function addPosition() {
+  var coin = document.getElementById('p-coin').value.trim().toUpperCase();
+  var amt = parseFloat(document.getElementById('p-amt').value);
+  var entry = parseFloat(document.getElementById('p-entry').value);
+  var cur = parseFloat(document.getElementById('p-cur').value);
+  if(!coin||!amt||!entry||!cur){ toast('⚠️ සියලු fields fill කරන්න'); return; }
+  positions.push({coin,amt,entry,cur,id:Date.now()});
+  localStorage.setItem('sh_pos', JSON.stringify(positions));
+  document.getElementById('p-coin').value='';
+  document.getElementById('p-amt').value='';
+  document.getElementById('p-entry').value='';
+  document.getElementById('p-cur').value='';
+  renderPositions();
+  toast('✅ Position added!');
+}
+function delPos(id) {
+  positions = positions.filter(function(p){return p.id!==id});
+  localStorage.setItem('sh_pos', JSON.stringify(positions));
+  renderPositions();
+}
+function renderPositions() {
+  var list = document.getElementById('pos-list');
+  document.getElementById('b-pos-count').textContent = positions.length;
+  if(!positions.length){
+    list.innerHTML = '<div class="empty"><div class="ei">📊</div><p>Positions නොමැත. ඉහළින් add කරන්න.</p></div>';
+    document.getElementById('b-pnl').textContent = '$0.00';
+    document.getElementById('b-pnl').className = 'mv';
+    document.getElementById('b-invested').textContent = '$0';
+    return;
+  }
+  var totalPnl = 0, totalInv = 0;
+  var html = '';
+  positions.forEach(function(p){
+    var coins = p.amt / p.entry;
+    var curVal = coins * p.cur;
+    var pnl = curVal - p.amt;
+    var pnlPct = (pnl / p.amt * 100);
+    totalPnl += pnl; totalInv += p.amt;
+    var col = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+    var sign = pnl >= 0 ? '+' : '';
+    html += '<div class="pos-card">' +
+      '<div class="pos-head"><span class="pos-coin">' + p.coin + '</span>' +
+      '<span class="pos-pnl" style="color:' + col + '">' + sign + '$' + pnl.toFixed(2) + ' (' + sign + pnlPct.toFixed(2) + '%)</span></div>' +
+      '<div class="pos-grid">' +
+      '<div><div class="pdl">Invested</div><div class="pdv">$' + p.amt.toFixed(0) + '</div></div>' +
+      '<div><div class="pdl">Entry</div><div class="pdv">$' + p.entry.toLocaleString() + '</div></div>' +
+      '<div><div class="pdl">Current</div><div class="pdv">$' + p.cur.toLocaleString() + '</div></div>' +
+      '</div>' +
+      '<button onclick="delPos(' + p.id + ')" class="btn btn-danger btn-sm" style="margin-top:8px">Remove</button>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+  var pnlEl = document.getElementById('b-pnl');
+  pnlEl.textContent = (totalPnl>=0?'+':'') + '$' + totalPnl.toFixed(2);
+  pnlEl.className = 'mv ' + (totalPnl>=0 ? 'green' : 'red');
+  document.getElementById('b-invested').textContent = '$' + totalInv.toFixed(0);
+}
+
+// ── Expenses ───────────────────────────────────────
+var catColors = {
+  '🍕 Food':'#f05a5c','🚗 Transport':'#5b8ef6','🛍 Shopping':'#a78bfa',
+  '💡 Bills':'#f5a827','🏥 Health':'#1ec9a0','🎮 Entertainment':'#ec4899',
+  '📚 Education':'#06b6d4','💰 Salary':'#22c55e','📈 Investment Return':'#f5a827',
+  '🏠 Housing':'#fb923c','📱 Subscriptions':'#8b5cf6','🔧 Other':'#6b7280'
+};
+function addTx() {
+  var type = document.getElementById('tx-type').value;
+  var amt = parseFloat(document.getElementById('tx-amt').value);
+  var cat = document.getElementById('tx-cat').value;
+  var date = document.getElementById('tx-date').value;
+  var desc = document.getElementById('tx-desc').value.trim();
+  if(!amt||amt<=0){ toast('⚠️ Amount enter කරන්න'); return; }
+  txs.unshift({type,amt,cat,date,desc:desc||cat,id:Date.now()});
+  localStorage.setItem('sh_tx', JSON.stringify(txs));
+  document.getElementById('tx-amt').value='';
+  document.getElementById('tx-desc').value='';
+  renderTx(); updateSummary();
+  toast('✅ Transaction added!');
+}
+function delTx(id) {
+  txs = txs.filter(function(t){return t.id!==id});
+  localStorage.setItem('sh_tx', JSON.stringify(txs));
+  renderTx(); updateSummary();
+}
+function clearTx() {
+  if(!confirm('සියලු transactions delete කරන්නද?')) return;
+  txs = []; localStorage.setItem('sh_tx', JSON.stringify(txs));
+  renderTx(); updateSummary(); toast('🗑️ Cleared!');
+}
+function renderTx() {
+  var list = document.getElementById('tx-list');
+  if(!txs.length){ list.innerHTML = '<div class="empty"><div class="ei">💳</div><p>Transactions නොමැත. ඉහළින් add කරන්න.</p></div>'; return; }
+  var html = '<div>';
+  txs.forEach(function(t){
+    var isInc = t.type==='income';
+    var col = catColors[t.cat] || '#6b7280';
+    var parts = t.cat.split(' ');
+    var icon = parts[0];
+    html += '<div class="tx-item">' +
+      '<div class="tx-icon" style="background:' + col + '22">' + icon + '</div>' +
+      '<div class="tx-info"><div class="tx-name">' + t.desc + '</div><div class="tx-sub">' + t.cat + ' &bull; ' + t.date + '</div></div>' +
+      '<div class="tx-amt' + (isInc?' inc':'') + '">' + (isInc?'+':'-') + 'Rs.' + t.amt.toLocaleString() + '</div>' +
+      '<button class="del-btn" onclick="delTx(' + t.id + ')">✕</button>' +
+      '</div>';
+  });
+  list.innerHTML = html + '</div>';
+}
+function updateSummary() {
+  var income = txs.filter(function(t){return t.type==='income'}).reduce(function(s,t){return s+t.amt},0);
+  var expense = txs.filter(function(t){return t.type==='expense'}).reduce(function(s,t){return s+t.amt},0);
+  var bal = income - expense;
+  document.getElementById('e-income').textContent = 'Rs.' + income.toLocaleString();
+  document.getElementById('e-expense').textContent = 'Rs.' + expense.toLocaleString();
+  var balEl = document.getElementById('e-balance');
+  balEl.textContent = 'Rs.' + Math.abs(bal).toLocaleString();
+  balEl.style.color = bal>=0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('e-emoji').textContent = bal>=0 ? (bal>10000?'🤑':'😊') : '😟';
+  renderChart();
+}
+function renderChart() {
+  var chart = document.getElementById('cat-chart');
+  var expenses = txs.filter(function(t){return t.type==='expense'});
+  if(!expenses.length){ chart.innerHTML = '<div class="empty" style="padding:12px 0"><p>Expense transactions නොමැත</p></div>'; return; }
+  var bycat = {};
+  expenses.forEach(function(t){ bycat[t.cat] = (bycat[t.cat]||0) + t.amt; });
+  var max = Math.max.apply(null, Object.values(bycat));
+  var sorted = Object.entries(bycat).sort(function(a,b){return b[1]-a[1]});
+  var total = expenses.reduce(function(s,t){return s+t.amt},0);
+  chart.innerHTML = sorted.map(function(item){
+    var cat = item[0], amt = item[1];
+    var pct = (amt/max*100).toFixed(0);
+    var sharePct = (amt/total*100).toFixed(1);
+    var col = catColors[cat] || '#6b7280';
+    return '<div class="bar-row">' +
+      '<div class="bar-lbl">' + cat + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div>' +
+      '<div class="bar-val">Rs.' + amt.toLocaleString() + '<span style="font-size:10px;color:var(--t3);font-weight:400"> ' + sharePct + '%</span></div>' +
+      '</div>';
+  }).join('');
+}
+
+// ── PWA Service Worker ─────────────────────────────
+if('serviceWorker' in navigator) {
+  var swCode = 'self.addEventListener("install",function(e){self.skipWaiting()});' +
+    'self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request)}))});';
+  var blob = new Blob([swCode], {type:'application/javascript'});
+  var swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(function(){});
+}
+</script>
+</body>
+</html>
